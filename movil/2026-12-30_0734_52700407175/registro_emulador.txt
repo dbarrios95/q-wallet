@@ -1,0 +1,11 @@
+[07:29:29] SDK: /usr/local/lib/android/sdk · KVM: crw-rw-rw- 1 root kvm 10, 232 Dec 30 07:29 /dev/kvm
+[07:29:29] Licencias e imagen system-images;android-33;google_apis;x86_64
+yes: standard output: Broken pipe
+
+
+[07:30:45] Crear el dispositivo virtual
+qwallet-prueba
+[07:30:46] Arrancar el emulador
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+[07:31:25] Arrancó en 25 s: Android 13, userdebug

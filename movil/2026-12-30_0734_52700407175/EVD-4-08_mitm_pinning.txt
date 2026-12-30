@@ -1,0 +1,43 @@
+EVD-4-08 CA-08 intercepción MITM contra la app (CTRL-08, pinning)
+Fecha: 2026-12-30 07:31:27 UTC
+Ataque: proxy mitmproxy en 10.0.2.2:8080 con su CA instalada como CA del SISTEMA (con root).
+CA del atacante en el almacén del sistema: /system/etc/security/cacerts/c8750f0d.0
+
+Control (curl confiando en la CA del atacante, sin pinning): HTTP 401
+   -> el proxy SÍ puede descifrar a un cliente sin pinning.
+
+Marcas de la app con el proxy activo:
+   QWALLET_API error=pinning host=dk1m3avi8i.execute-api.us-east-1.amazonaws.com
+   QWALLET_API pinning=activo hosts=2 pines=4
+   QWALLET_API sonda=GET_/me via=cliente_api estado=sin_conexion motivo=conexion_rechazada ms=908
+   QWALLET_API sonda=GET_/me via=fetch_global_diagnostico estado=401 pinning=activo ms=378
+   QWALLET_RASP amenaza=adbEnabled reaccion=registrar
+   QWALLET_RASP amenaza=passcode reaccion=registrar
+   QWALLET_RASP amenaza=privilegedAccess reaccion=bloquear
+   QWALLET_RASP amenaza=secureHardwareNotAvailable reaccion=registrar
+   QWALLET_RASP amenaza=simulator reaccion=bloquear
+   QWALLET_RASP amenaza=unofficialStore reaccion=registrar
+   QWALLET_RASP revision=terminada
+
+Solicitudes a la API que el proxy pudo leer en claro: 2 (1 es el control con curl)
+   [07:33:21.651][127.0.0.1:60410] server connect dk1m3avi8i.execute-api.us-east-1.amazonaws.com:443 (54.86.202.8:443)
+   127.0.0.1:60410: GET https://dk1m3avi8i.execute-api.us-east-1.amazonaws.com/… HTTP/2.0
+   [07:33:21.744][127.0.0.1:60410] client disconnect
+   [07:33:21.745][127.0.0.1:60410] server disconnect dk1m3avi8i.execute-api.us-east-1.amazonaws.com:443 (54.86.202.8:443)
+   [07:33:25.243][127.0.0.1:54390] server connect dk1m3avi8i.execute-api.us-east-1.amazonaws.com:443 (54.86.202.8:443)
+   [07:33:25.334][127.0.0.1:54370] client disconnect
+   [07:33:25.337][127.0.0.1:54374] client disconnect
+   [07:33:25.404][127.0.0.1:54398] client disconnect
+   [07:33:25.406][127.0.0.1:54396] client disconnect
+   [07:33:25.441][127.0.0.1:54390] client disconnect
+   [07:33:25.442][127.0.0.1:54390] server disconnect dk1m3avi8i.execute-api.us-east-1.amazonaws.com:443 (54.86.202.8:443)
+   [07:33:25.479][127.0.0.1:54410] client disconnect
+
+Resultado cliente_api: BLOQUEADO (la app cortó la conexión con el proxy).
+Resultado fetch_global_diagnostico: INTERCEPTADO (la solicitud llegó a la API pasando por el proxy).
+La librería de pinning reportó el rechazo del certificado del proxy (error=pinning).
+Solicitudes de la app leídas por el proxy: 1 (se descuenta el control).
+Sin proxy, de nuevo:
+   QWALLET_API pinning=activo hosts=2 pines=4
+   QWALLET_API sonda=GET_/me via=cliente_api estado=401 pinning=activo ms=509
+   QWALLET_API sonda=GET_/me via=fetch_global_diagnostico estado=401 pinning=activo ms=258
